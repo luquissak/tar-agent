@@ -12,7 +12,6 @@ from app.visualize import gerar_grafo_interativo
 PROJECT_ID = (
     os.getenv("GOOGLE_CLOUD_PROJECT")
     or os.getenv("VERTEX_PROJECT_ID")
-    or "llm-studies"
 )
 LOCATION = (
     os.getenv("GOOGLE_CLOUD_LOCATION")
@@ -24,17 +23,20 @@ MODEL_NAME = os.getenv("GEMINI_MODEL") or "gemini-2.5-flash"
 
 def criar_client():
     api_key = os.getenv("GEMINI_API_KEY")
-    has_vertex_project = bool(
-        os.getenv("GOOGLE_CLOUD_PROJECT") or os.getenv("VERTEX_PROJECT_ID")
-    )
 
-    if api_key and not has_vertex_project:
+    if PROJECT_ID:
+        return genai.Client(
+            vertexai=True,
+            project=PROJECT_ID,
+            location=LOCATION,
+        )
+
+    if api_key:
         return genai.Client(api_key=api_key)
 
-    return genai.Client(
-        vertexai=True,
-        project=PROJECT_ID,
-        location=LOCATION,
+    raise RuntimeError(
+        "Credenciais não configuradas. Defina GOOGLE_CLOUD_PROJECT "
+        "(para Vertex AI) ou GEMINI_API_KEY (para Gemini Developer API)."
     )
 
 
