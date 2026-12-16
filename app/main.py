@@ -9,12 +9,36 @@ from app.prompt import instrucao_tar
 from app.visualize import gerar_grafo_interativo
 
 
-PROJECT_ID = "llm-studies"
-LOCATION = "us-central1"
-MODEL_NAME = "gemini-2.5-flash"
+PROJECT_ID = (
+    os.getenv("GOOGLE_CLOUD_PROJECT")
+    or os.getenv("VERTEX_PROJECT_ID")
+    or "llm-studies"
+)
+LOCATION = (
+    os.getenv("GOOGLE_CLOUD_LOCATION")
+    or os.getenv("VERTEX_LOCATION")
+    or "us-central1"
+)
+MODEL_NAME = os.getenv("GEMINI_MODEL") or "gemini-2.5-flash"
 
 
-def processar_pasta(caminho_pasta, client):
+def criar_client():
+    api_key = os.getenv("GEMINI_API_KEY")
+    has_vertex_project = bool(
+        os.getenv("GOOGLE_CLOUD_PROJECT") or os.getenv("VERTEX_PROJECT_ID")
+    )
+
+    if api_key and not has_vertex_project:
+        return genai.Client(api_key=api_key)
+
+    return genai.Client(
+        vertexai=True,
+        project=PROJECT_ID,
+        location=LOCATION,
+    )
+
+
+def processar_pasta(caminho_pasta, client=None):
     mapa_global = {
         "actantes": [],
         "translacoes": []
@@ -28,11 +52,11 @@ def processar_pasta(caminho_pasta, client):
         os.makedirs(caminho_pasta)
         return mapa_global
 
-    arquivos = [
+    arquivos = sorted(
         f
         for f in os.listdir(caminho_pasta)
         if f.endswith(".txt")
-    ]
+    )
 
     if not arquivos:
         print(
@@ -40,6 +64,9 @@ def processar_pasta(caminho_pasta, client):
             f"'{caminho_pasta}'."
         )
         return mapa_global
+
+    if client is None:
+        client = criar_client()
 
     for arquivo in arquivos:
 
@@ -93,17 +120,10 @@ def processar_pasta(caminho_pasta, client):
 
 def main():
 
-    client = genai.Client(
-        vertexai=True,
-        project=PROJECT_ID,
-        location=LOCATION,
-    )
-
     caminho_documentos = "./documentos"
 
     dados_extraidos = processar_pasta(
         caminho_documentos,
-        client
     )
 
     if dados_extraidos["actantes"]:

@@ -32,6 +32,7 @@ tar-agent/
 ├── assets/               # Bilingual documentation visuals (concept, architecture, graph)
 ├── documentos/           # (Created automatically) Place your input .txt files here
 ├── requirements.txt      # Project dependencies
+├── LICENSE               # MIT License
 ├── README.md             # English documentation
 └── README.pt-BR.md       # Portuguese documentation
 ```
@@ -46,10 +47,17 @@ tar-agent/
 2. **Add your documents:**
    Place your `.txt` files inside the `documentos/` directory.
 
-3. **Configure Google Cloud credentials:**
-   The agent connects to Vertex AI via the Google GenAI SDK (`google-genai`). Ensure you are authenticated:
+3. **Configure Google Cloud / Gemini credentials:**
+   The agent connects to Vertex AI via the Google GenAI SDK (`google-genai`). Ensure you are authenticated and set your Google Cloud project ID (and optional location, default `us-central1`):
    ```bash
    gcloud auth application-default login
+   export GOOGLE_CLOUD_PROJECT="your-gcp-project-id"
+   ```
+   *(PowerShell: `$env:GOOGLE_CLOUD_PROJECT="your-gcp-project-id"`)*
+
+   Alternatively, to run with a Gemini Developer API key instead of Vertex AI, set `GEMINI_API_KEY`:
+   ```bash
+   export GEMINI_API_KEY="your-api-key"
    ```
 
 4. **Run the agent:**
@@ -59,3 +67,7 @@ tar-agent/
    ```
 
 The script reads all `.txt` files, extracts actants and translations with the Gemini API (`gemini-2.5-flash`), and saves `mapa_ator_rede.html` in the current directory. Open the HTML file in any browser to explore and interact with the force-directed network.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).

@@ -58,7 +58,9 @@ def gerar_grafo_interativo(
     # ACTANTES
     # ---------------------------------------------------------
 
-    for actante in mapa_dados["actantes"]:
+    nos_adicionados = set()
+
+    for actante in mapa_dados.get("actantes", []):
 
         if isinstance(actante, dict):
             categoria = actante.get("categoria", "")
@@ -68,6 +70,11 @@ def gerar_grafo_interativo(
             categoria = actante.categoria
             id_nome = actante.id_nome
             papel = actante.papel_na_rede
+
+        if not id_nome or id_nome in nos_adicionados:
+            continue
+
+        nos_adicionados.add(id_nome)
 
         categoria = categoria.strip().lower()
 
@@ -121,7 +128,7 @@ def gerar_grafo_interativo(
     # TRANSLAÇÕES
     # ---------------------------------------------------------
 
-    for relacao in mapa_dados["translacoes"]:
+    for relacao in mapa_dados.get("translacoes", []):
 
         if isinstance(relacao, dict):
             origem = relacao.get("origem_id", "")
@@ -131,6 +138,13 @@ def gerar_grafo_interativo(
             origem = relacao.origem_id
             destino = relacao.destino_id
             acao = relacao.acao_mediadora
+
+        if origem not in nos_adicionados or destino not in nos_adicionados:
+            print(
+                f"Aviso: translação ignorada por nó ausente "
+                f"('{origem}' -> '{destino}')."
+            )
+            continue
 
         label_acao = quebrar_label(
             acao,

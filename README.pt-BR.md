@@ -32,6 +32,7 @@ tar-agent/
 ├── assets/               # Recursos visuais bilíngues (conceito, arquitetura e grafo)
 ├── documentos/           # (Criada automaticamente) Pasta onde você colocará os arquivos .txt
 ├── requirements.txt      # Dependências do projeto
+├── LICENSE               # Licença MIT
 ├── README.md             # Documentação em inglês
 └── README.pt-BR.md       # Documentação em português
 ```
@@ -46,10 +47,17 @@ tar-agent/
 2. **Adicione os documentos:**
    Coloque seus arquivos `.txt` dentro do diretório `documentos/`.
 
-3. **Configure as credenciais do Google Cloud:**
-   O agente utiliza a Vertex AI por meio do Google GenAI SDK (`google-genai`). Certifique-se de estar autenticado:
+3. **Configure as credenciais do Google Cloud / Gemini:**
+   O agente utiliza a Vertex AI por meio do Google GenAI SDK (`google-genai`). Certifique-se de estar autenticado e defina o ID do seu projeto no Google Cloud (e opcionalmente a região, padrão `us-central1`):
    ```bash
    gcloud auth application-default login
+   export GOOGLE_CLOUD_PROJECT="seu-project-id-gcp"
+   ```
+   *(PowerShell: `$env:GOOGLE_CLOUD_PROJECT="seu-project-id-gcp"`)*
+
+   Alternativamente, caso prefira usar uma chave da Gemini Developer API em vez da Vertex AI, defina `GEMINI_API_KEY`:
+   ```bash
+   export GEMINI_API_KEY="sua-chave-api"
    ```
 
 4. **Execute o agente:**
@@ -59,3 +67,7 @@ tar-agent/
    ```
 
 O script vai ler os arquivos, gerar a rede com a API do Gemini e salvar o arquivo `mapa_ator_rede.html` no diretório atual. Abra o HTML em um navegador para explorar e interagir com as conexões (física de gravidade).
+
+## Licença
+
+Este projeto está licenciado sob a [Licença MIT](LICENSE).
